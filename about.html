@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonso — Notre Histoire</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           RESET & BASE
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-weight: 300;
+            color: #3b3230;
+            background-color: #f5f0e8;
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+        }
+
+        /* ============================================
+           TYPOGRAPHY
+           ============================================ */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', 'Georgia', serif;
+            font-weight: 400;
+            color: #2e2724;
+            letter-spacing: 0.08em;
+            line-height: 1.15;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 7vw, 6rem);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 3.5vw, 3rem);
+            font-weight: 300;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 2vw, 1.6rem);
+            font-weight: 400;
+            letter-spacing: 0.06em;
+        }
+
+        h4 {
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+
+        p {
+            font-size: clamp(0.88rem, 1.05vw, 1rem);
+            letter-spacing: 0.02em;
+            color: #4a4240;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.9s cubic-bezier(0.25, 0.1, 0.25, 1),
+                        transform 0.9s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-in-delay-1 { transition-delay: 0.15s; }
+        .fade-in-delay-2 { transition-delay: 0.3s; }
+        .fade-in-delay-3 { transition-delay: 0.45s; }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            padding: 1.8rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(245, 240, 232, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            transition: all 0.5s ease;
+        }
+
+        nav.scrolled {
+            padding: 1.2rem 4%;
+            background: rgba(245, 240, 232, 0.97);
+        }
+
+        .nav-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: #2e2724;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 400;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #5a504c;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 1px;
+            background: #8b735f;
+            transition: width 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover { color: #2e2724; }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .nav-toggle span {
+            width: 24px; height: 1px;
+            background: #2e2724;
+            transition: all 0.3s ease;
+        }
+
+        /* ============================================
+           PAGE HEADER
+           ============================================ */
+        .page-header {
+            padding: clamp(10rem, 15vw, 14rem) 8% clamp(4rem, 8vw, 7rem);
+            background: #2e2724;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 80% 60%, rgba(139, 115, 85, 0.12) 0%, transparent 55%),
+                linear-gradient(180deg, rgba(46, 39, 36, 1) 0%, rgba(55, 46, 40, 1) 100%);
+        }
+
+        .page-header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .page-header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .intro-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 2rem;
+            display: block;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .page-header h1 {
+            color: #f5f0e8;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header p {
+            color: #a09890;
+            max-width: 550px;
+            font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+            line-height: 1.8;
+        }
+
+        .page-header-line {
+            width: 60px; height: 1px;
+            background: #8b735f;
+            margin-top: 2rem;
+            opacity: 0.6;
+        }
+
+        /* ============================================
+           STORY SECTION
+           ============================================ */
+        .story-section {
+            padding: clamp(5rem, 10vw, 10rem) 8%;
+            background: #f5f0e8;
+            position: relative;
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(3rem, 6vw, 8rem);
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .story-image-col {
+            position: relative;
+        }
+
+        .story-image {
+            width: 100%;
+            aspect-ratio: 3/4;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-image-inner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(160deg, #a89078 0%, #8b735f 35%, #7a6352 65%, #6b5646 100%);
+            position: relative;
+        }
+
+        .story-image-inner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.12;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        .story-image-inner::after {
+            content: 'Photo — Le centre Sonso';
+            position: absolute;
+            bottom: 2rem; left: 2rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            color: rgba(245, 240, 232, 0.6);
+            text-transform: uppercase;
+        }
+
+        .image-border {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 100%;
+            height: 100%;
+            border: 1px solid #c4b5a3;
+            pointer-events: none;
+        }
+
+        .story-year {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(5rem, 10vw, 8rem);
+            font-weight: 300;
+            color: rgba(139, 115, 95, 0.1);
+            line-height: 1;
+            z-index: 2;
+        }
+
+        .story-text h2 {
+            margin-bottom: 2rem;
+        }
+
+        .story-text p {
+            margin-bottom: 1.5rem;
+            line-height: 1.9;
+        }
+
+        .story-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ============================================
+           PHILOSOPHY / VISION SECTION (dark)
+           ============================================ */
+        .vision-section {
+            padding: clamp(5rem, 10vw, 9rem) 8%;
+            background: #2e2724;
+            position: relative;
+            text-align: center;
+        }
+
+        .vision-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .vision-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .vision-section .intro-label {
+            color: #a08e7c;
+        }
+
+        .vision-section h2 {
+            color: #f5f0e8;
+            margin-bottom: 2rem;
+        }
+
+        .vision-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.3rem, 2.5vw, 2rem);
+            font-style: italic;
+            font-weight: 300;
+            color: #c4b5a3;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .vision-text {
+            color: #8b8380;
+            font-size: 0.95rem;
+            line-height: 1.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           FOUNDER SECTION
+           ============================================ */
+        .founder-section {
+            padding: clamp(5rem, 10vw, 10rem) 8%;
+            background: #ebe5db;
+            position: relative;
+        }
+
+        .founder-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .founder-grid {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: clamp(3rem, 6vw, 6rem);
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .founder-image {
+            width: 100%;
+            aspect-ratio: 4/5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .founder-image-inner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(150deg, #9c8875 0%, #887060 40%, #7a6555 70%, #6b584a 100%);
+            position: relative;
+        }
+
+        .founder-image-inner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.15;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        .founder-image-inner::after {
+            content: 'Photo — Fondatrice de Sonso';
+            position: absolute;
+            bottom: 1.5rem; left: 1.5rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            color: rgba(245, 240, 232, 0.55);
+            text-transform: uppercase;
+        }
+
+        .founder-text {
+            position: relative;
+        }
+
+        .founder-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 300;
+            letter-spacing: 0.08em;
+            color: #2e2724;
+            margin-bottom: 0.5rem;
+        }
+
+        .founder-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .founder-bio p {
+            margin-bottom: 1.5rem;
+            line-height: 1.9;
+        }
+
+        .founder-signature {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-style: italic;
+            font-weight: 300;
+            color: #8b735f;
+            margin-top: 2rem;
+            opacity: 0.7;
+        }
+
+        /* ============================================
+           VALUES SECTION
+           ============================================ */
+        .values-section {
+            padding: clamp(5rem, 10vw, 9rem) 8%;
+            background: #f5f0e8;
+            position: relative;
+        }
+
+        .values-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .values-header {
+            text-align: center;
+            margin-bottom: clamp(3rem, 6vw, 6rem);
+        }
+
+        .values-header h2 {
+            margin-bottom: 1rem;
+        }
+
+        .values-header p {
+            max-width: 500px;
+            margin: 0 auto;
+            color: #6b6360;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+        }
+
+        .value-card {
+            padding: clamp(2.5rem, 4vw, 4rem);
+            border-right: 1px solid rgba(139, 115, 95, 0.15);
+            text-align: center;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .value-card:last-child {
+            border-right: none;
+        }
+
+        .value-card:hover {
+            background: rgba(139, 115, 95, 0.04);
+        }
+
+        .value-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3rem, 5vw, 4.5rem);
+            font-weight: 300;
+            color: rgba(139, 115, 95, 0.12);
+            margin-bottom: 1.5rem;
+            line-height: 1;
+        }
+
+        .value-icon {
+            width: 60px;
+            height: 1px;
+            background: #c4b5a3;
+            margin: 0 auto 2rem;
+            opacity: 0.5;
+        }
+
+        .value-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+            font-weight: 400;
+            color: #2e2724;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.08em;
+        }
+
+        .value-card p {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            color: #6b6360;
+        }
+
+        /* ============================================
+           TEAM SECTION (dark)
+           ============================================ */
+        .team-section {
+            padding: clamp(5rem, 10vw, 9rem) 8%;
+            background: #2e2724;
+            position: relative;
+        }
+
+        .team-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .team-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .team-header {
+            text-align: center;
+            margin-bottom: clamp(3rem, 6vw, 5rem);
+        }
+
+        .team-header .intro-label {
+            color: #a08e7c;
+        }
+
+        .team-header h2 {
+            color: #f5f0e8;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+        }
+
+        .team-card {
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            border-right: 1px solid rgba(139, 115, 95, 0.1);
+            text-align: center;
+        }
+
+        .team-card:last-child {
+            border-right: none;
+        }
+
+        .team-photo {
+            width: 100%;
+            aspect-ratio: 3/4;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-photo-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .team-photo-inner.photo-1 {
+            background: linear-gradient(145deg, #9c8575 0%, #7a6555 60%, #6b584a 100%);
+        }
+
+        .team-photo-inner.photo-2 {
+            background: linear-gradient(145deg, #a08e78 0%, #8b7868 60%, #7a6b5b 100%);
+        }
+
+        .team-photo-inner.photo-3 {
+            background: linear-gradient(145deg, #8b7d6d 0%, #7a6d5d 60%, #6b5f50 100%);
+        }
+
+        .team-photo-inner.photo-4 {
+            background: linear-gradient(145deg, #9a8878 0%, #887668 60%, #776558 100%);
+        }
+
+        .team-photo-inner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.12;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        .team-card h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #e8ddd0;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.04em;
+        }
+
+        .team-role {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #8b7b70;
+        }
+
+        /* ============================================
+           CTA SECTION
+           ============================================ */
+        .section-cta {
+            padding: clamp(5rem, 10vw, 9rem) 8%;
+            background: #3a302a;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-cta::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at 50% 50%, rgba(139, 115, 85, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .section-cta .intro-label {
+            color: #8b735f;
+        }
+
+        .section-cta h2 {
+            color: #f5f0e8;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-cta p {
+            color: #a09890;
+            max-width: 500px;
+            margin: 0 auto 3rem;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 1.1rem 3rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #2e2724;
+            background: #c4b5a3;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary:hover {
+            background: #d4c5b3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer {
+            padding: clamp(3rem, 6vw, 5rem) 8% clamp(2rem, 4vw, 3rem);
+            background: #242020;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 8%; right: 8%;
+            height: 1px;
+            background: rgba(139, 115, 95, 0.15);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: clamp(2rem, 4vw, 4rem);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #a09890;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-desc {
+            font-size: 0.82rem;
+            color: #6b6360;
+            line-height: 1.8;
+            max-width: 300px;
+        }
+
+        .footer-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #8b7b70;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .footer-links a {
+            font-size: 0.85rem;
+            color: #6b6360;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover { color: #c4b5a3; }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(139, 115, 95, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-copyright {
+            font-size: 0.75rem;
+            color: #5a504c;
+            letter-spacing: 0.05em;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-social a {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #5a504c;
+        }
+
+        .footer-social a:hover { color: #c4b5a3; }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1024px) {
+            .story-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .story-image-col {
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .founder-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .founder-image {
+                max-width: 400px;
+                margin: 0 auto;
+            }
+
+            .values-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .value-card {
+                border-right: none;
+                border-bottom: 1px solid rgba(139, 115, 95, 0.15);
+                max-width: 500px;
+                margin: 0 auto;
+                width: 100%;
+            }
+
+            .value-card:last-child {
+                border-bottom: none;
+            }
+
+            .team-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .team-card:nth-child(2n) {
+                border-right: none;
+            }
+
+            .team-card {
+                border-bottom: 1px solid rgba(139, 115, 95, 0.1);
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1.2rem 5%; }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%; left: 0; width: 100%;
+                background: rgba(245, 240, 232, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 2rem 5%;
+                gap: 1.5rem;
+                border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            }
+
+            .nav-links.open { display: flex; }
+            .nav-toggle { display: flex; }
+
+            .page-header { padding-left: 6%; padding-right: 6%; }
+            .story-section { padding-left: 6%; padding-right: 6%; }
+            .vision-section { padding-left: 6%; padding-right: 6%; }
+            .founder-section { padding-left: 6%; padding-right: 6%; }
+            .values-section { padding-left: 6%; padding-right: 6%; }
+            .team-section { padding-left: 6%; padding-right: 6%; }
+
+            .image-border { display: none; }
+            .story-year { display: none; }
+
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .team-card {
+                border-right: none;
+                max-width: 350px;
+                margin: 0 auto;
+                width: 100%;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar">
+        <a href="index.html" class="nav-logo">Sonso</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="services.html">Soins</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="about.html" class="active">À propos</a></li>
+        </ul>
+        <div class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <span class="intro-label fade-in">Qui sommes-nous</span>
+            <h1 class="fade-in fade-in-delay-1">Notre<br>Histoire</h1>
+            <p class="fade-in fade-in-delay-2">Derrière chaque geste de soin, il y a une histoire. Celle d'une quête d'authenticité, d'un retour à l'essentiel, d'une main tendue vers ce qui guérit véritablement.</p>
+            <div class="page-header-line fade-in fade-in-delay-3"></div>
+        </div>
+    </section>
+
+    <!-- STORY SECTION -->
+    <section class="story-section">
+        <div class="story-grid">
+            <div class="story-image-col fade-in">
+                <div class="story-image">
+                    <div class="story-image-inner"></div>
+                    <div class="image-border"></div>
+                </div>
+                <div class="story-year">2019</div>
+            </div>
+
+            <div class="story-text fade-in fade-in-delay-1">
+                <span class="intro-label">Les origines</span>
+                <h2>Né de la terre,<br>tourné vers l'âme</h2>
+                <p>Sonso est né d'un rêve simple et profond : créer un lieu où le temps ralentit, où le corps retrouve sa mémoire de silence, où chaque soin est un acte de présence. En 2019, dans une ancienne bâtisse en pierre au coeur d'Aix-en-Provence, ce rêve a pris forme.</p>
+                <p>Le nom « Sonso » vient du pali, la langue du Bouddha. Il signifie « juste », « complet », « en harmonie ». C'est cette justesse que nous recherchons dans chaque détail : le choix des huiles, la température de la pierre, le rythme d'un souffle guidé, la qualité d'une écoute.</p>
+                <p>Notre approche ne sépare pas le corps de l'esprit, ni la tradition de l'innovation. Nous puisons dans les sagesses ancestrales — ayurvéda, yoga, médecine traditionnelle chinoise — tout en restant attentifs aux avancées contemporaines de la naturopathie et de la psychologie du bien-être. Ici, chaque praticien est un artisan du soin, formé autant par l'étude que par l'expérience vécue.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- VISION SECTION -->
+    <section class="vision-section">
+        <div class="vision-inner fade-in">
+            <span class="intro-label">Notre vision</span>
+            <h2>Ce que nous croyons</h2>
+            <p class="vision-quote">« Le bien-être n'est pas une destination à atteindre, mais un chemin à parcourir — lentement, consciemment, avec bienveillance envers soi-même. »</p>
+            <p class="vision-text">Nous croyons que la guérison véritable passe par le retour au corps, au souffle, au silence. Que les matières brutes — la pierre, l'argile, les plantes — portent en elles une sagesse que la modernité a trop souvent oubliée. Sonso existe pour offrir cet espace de reconnexion, ce pont entre l'ancien et le vivant.</p>
+        </div>
+    </section>
+
+    <!-- FOUNDER SECTION -->
+    <section class="founder-section">
+        <div class="founder-grid">
+            <div class="founder-image fade-in">
+                <div class="founder-image-inner"></div>
+            </div>
+
+            <div class="founder-text fade-in fade-in-delay-1">
+                <span class="intro-label">La fondatrice</span>
+                <div class="founder-name">Isabelle Leroux</div>
+                <span class="founder-title">Fondatrice & directrice</span>
+
+                <div class="founder-bio">
+                    <p>Après quinze années passées dans le monde de l'architecture, Isabelle a tout quitté pour suivre un appel plus profond. Formée à l'ayurvéda en Inde, au yoga au Népal, et à la naturopathie en France, elle a tissé un parcours unique qui marie rigueur et sensibilité.</p>
+                    <p>C'est son regard d'architecte qui donne à Sonso son identité si particulière : chaque espace est pensé comme un rituel en soi, chaque matière est choisie pour sa vibration autant que pour sa beauté. La pierre, l'eau, la lumière naturelle — tout participe à l'expérience du soin.</p>
+                    <p>« Je voulais créer un lieu qui ne ressemble à rien d'autre. Un lieu qui vous accueille tel que vous êtes, et qui vous aide à retrouver ce que vous avez toujours été. »</p>
+                </div>
+
+                <div class="founder-signature">Isabelle</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VALUES SECTION -->
+    <section class="values-section">
+        <div class="values-inner">
+            <div class="values-header fade-in">
+                <span class="intro-label">Nos valeurs</span>
+                <h2>Ce qui nous guide</h2>
+                <p>Trois piliers fondent notre approche du soin et donnent à chaque geste son intention.</p>
+            </div>
+
+            <div class="values-grid">
+                <div class="value-card fade-in">
+                    <div class="value-number">01</div>
+                    <div class="value-icon"></div>
+                    <h3>Authenticité</h3>
+                    <p>Pas de promesses excessives, pas de superflu. Nous choisissons la vérité du geste, la pureté des matières, la sincérité de l'échange. Chaque soin est offert dans sa forme la plus honnête.</p>
+                </div>
+
+                <div class="value-card fade-in fade-in-delay-1">
+                    <div class="value-number">02</div>
+                    <div class="value-icon"></div>
+                    <h3>Bienveillance</h3>
+                    <p>Accueillir sans juger, accompagner sans forcer. La bienveillance est le fil invisible qui relie chacun de nos soins, chaque interaction, chaque regard posé sur celui qui franchit notre porte.</p>
+                </div>
+
+                <div class="value-card fade-in fade-in-delay-2">
+                    <div class="value-number">03</div>
+                    <div class="value-icon"></div>
+                    <h3>Harmonie</h3>
+                    <p>L'harmonie entre le visible et l'invisible, entre tradition et modernité, entre effort et lâcher-prise. Nous ne cherchons pas la perfection, mais l'équilibre juste — celui qui vibre en chacun de nous.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TEAM SECTION -->
+    <section class="team-section">
+        <div class="team-inner">
+            <div class="team-header fade-in">
+                <span class="intro-label">L'équipe</span>
+                <h2>Nos praticiens</h2>
+            </div>
+
+            <div class="team-grid">
+                <div class="team-card fade-in">
+                    <div class="team-photo">
+                        <div class="team-photo-inner photo-1"></div>
+                    </div>
+                    <h4>Sophie Martin</h4>
+                    <span class="team-role">Masseuse & Réflexologue</span>
+                </div>
+
+                <div class="team-card fade-in fade-in-delay-1">
+                    <div class="team-photo">
+                        <div class="team-photo-inner photo-2"></div>
+                    </div>
+                    <h4>Karim Benali</h4>
+                    <span class="team-role">Professeur de Yoga</span>
+                </div>
+
+                <div class="team-card fade-in fade-in-delay-2">
+                    <div class="team-photo">
+                        <div class="team-photo-inner photo-3"></div>
+                    </div>
+                    <h4>Claire Dubois</h4>
+                    <span class="team-role">Naturopathe & Aromathérapeute</span>
+                </div>
+
+                <div class="team-card fade-in fade-in-delay-3">
+                    <div class="team-photo">
+                        <div class="team-photo-inner photo-4"></div>
+                    </div>
+                    <h4>Léo Tanaka</h4>
+                    <span class="team-role">Praticien Reiki & Sonothérapeute</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section-cta">
+        <div class="fade-in">
+            <span class="intro-label">Nous rencontrer</span>
+            <h2>Venez vivre<br>l'expérience Sonso</h2>
+            <p>Chaque visite est un premier pas vers soi. Réservez votre séance et laissez-nous vous accueillir dans un espace pensé pour votre bien-être.</p>
+            <a href="contact.html" class="btn-primary">Réserver une séance</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">Sonso</div>
+                <p class="footer-desc">Centre de bien-être niché au coeur d'Aix-en-Provence. Un lieu dédié au silence, au soin et au retour à l'essentiel.</p>
+            </div>
+            <div>
+                <div class="footer-title">Navigation</div>
+                <ul class="footer-links">
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="services.html">Soins</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="about.html">À propos</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-title">Contact</div>
+                <ul class="footer-links">
+                    <li><a href="tel:+33442000000">04 42 00 00 00</a></li>
+                    <li><a href="mailto:contact@sonso.fr">contact@sonso.fr</a></li>
+                    <li><a href="#">12 Rue des Oliviers</a></li>
+                    <li><a href="#">13100 Aix-en-Provence</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-title">Horaires</div>
+                <ul class="footer-links">
+                    <li><a href="#">Lun — Ven : 9h — 20h</a></li>
+                    <li><a href="#">Sam : 9h — 18h</a></li>
+                    <li><a href="#">Dim : Fermé</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copyright">&copy; 2026 Sonso — Tous droits réservés</span>
+            <div class="footer-social">
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { root: null, rootMargin: '0px 0px -60px 0px', threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 80) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonso — Contact & Réservation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           RESET & BASE
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-weight: 300;
+            color: #3b3230;
+            background-color: #f5f0e8;
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+        }
+
+        /* ============================================
+           TYPOGRAPHY
+           ============================================ */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', 'Georgia', serif;
+            font-weight: 400;
+            color: #2e2724;
+            letter-spacing: 0.08em;
+            line-height: 1.15;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 7vw, 6rem);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 3.5vw, 3rem);
+            font-weight: 300;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 2vw, 1.6rem);
+            font-weight: 400;
+            letter-spacing: 0.06em;
+        }
+
+        p {
+            font-size: clamp(0.88rem, 1.05vw, 1rem);
+            letter-spacing: 0.02em;
+            color: #4a4240;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.9s cubic-bezier(0.25, 0.1, 0.25, 1),
+                        transform 0.9s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-in-delay-1 { transition-delay: 0.15s; }
+        .fade-in-delay-2 { transition-delay: 0.3s; }
+        .fade-in-delay-3 { transition-delay: 0.45s; }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            padding: 1.8rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(245, 240, 232, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            transition: all 0.5s ease;
+        }
+
+        nav.scrolled {
+            padding: 1.2rem 4%;
+            background: rgba(245, 240, 232, 0.97);
+        }
+
+        .nav-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: #2e2724;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 400;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #5a504c;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 1px;
+            background: #8b735f;
+            transition: width 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover { color: #2e2724; }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .nav-toggle span {
+            width: 24px; height: 1px;
+            background: #2e2724;
+            transition: all 0.3s ease;
+        }
+
+        /* ============================================
+           PAGE HEADER
+           ============================================ */
+        .page-header {
+            padding: clamp(10rem, 15vw, 14rem) 8% clamp(4rem, 8vw, 7rem);
+            background: #2e2724;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 70% 30%, rgba(139, 115, 85, 0.1) 0%, transparent 60%),
+                linear-gradient(180deg, rgba(46, 39, 36, 1) 0%, rgba(55, 46, 40, 1) 100%);
+        }
+
+        .page-header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .page-header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .intro-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 2rem;
+            display: block;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .page-header h1 {
+            color: #f5f0e8;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header p {
+            color: #a09890;
+            max-width: 550px;
+            font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+            line-height: 1.8;
+        }
+
+        .page-header-line {
+            width: 60px; height: 1px;
+            background: #8b735f;
+            margin-top: 2rem;
+            opacity: 0.6;
+        }
+
+        /* ============================================
+           CONTACT MAIN SECTION
+           ============================================ */
+        .contact-section {
+            padding: clamp(5rem, 10vw, 9rem) 8%;
+            background: #f5f0e8;
+            position: relative;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: clamp(3rem, 6vw, 6rem);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           FORM STYLES
+           ============================================ */
+        .form-section {
+            position: relative;
+        }
+
+        .form-section h2 {
+            margin-bottom: 0.8rem;
+        }
+
+        .form-intro {
+            margin-bottom: 3rem;
+            color: #6b6360;
+            font-size: 0.9rem;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .form-group {
+            position: relative;
+            border-bottom: 1px solid rgba(139, 115, 95, 0.2);
+            border-right: 1px solid rgba(139, 115, 95, 0.2);
+            padding: 1.5rem 0;
+        }
+
+        .form-row .form-group:last-child {
+            border-right: none;
+            padding-left: 1.5rem;
+        }
+
+        .form-group.full-width {
+            border-right: none;
+        }
+
+        .form-group label {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 0.8rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: #2e2724;
+            background: transparent;
+            border: none;
+            outline: none;
+            letter-spacing: 0.03em;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #b5a99d;
+            font-weight: 300;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            color: #2e2724;
+        }
+
+        .form-group select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b735f' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0 center;
+            padding-right: 1.5rem;
+        }
+
+        .form-group select option {
+            font-family: 'Inter', sans-serif;
+            background: #f5f0e8;
+            color: #2e2724;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.8;
+        }
+
+        .form-group input[type="date"] {
+            cursor: pointer;
+        }
+
+        .form-group input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.4) sepia(0.5) saturate(0.5) hue-rotate(350deg);
+            cursor: pointer;
+        }
+
+        .form-submit-row {
+            padding-top: 2.5rem;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 1.1rem 3rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #2e2724;
+            background: #c4b5a3;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .btn-primary:hover {
+            background: #d4c5b3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Focus ring for accessibility */
+        .form-group input:focus-visible,
+        .form-group select:focus-visible,
+        .form-group textarea:focus-visible {
+            outline: none;
+        }
+
+        .form-group:has(input:focus),
+        .form-group:has(select:focus),
+        .form-group:has(textarea:focus) {
+            border-bottom-color: #8b735f;
+        }
+
+        /* ============================================
+           SIDEBAR INFO
+           ============================================ */
+        .contact-sidebar {
+            padding-left: 2rem;
+            border-left: 1px solid rgba(139, 115, 95, 0.2);
+        }
+
+        .sidebar-block {
+            margin-bottom: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid rgba(139, 115, 95, 0.1);
+        }
+
+        .sidebar-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .sidebar-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-block h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #2e2724;
+            margin-bottom: 1rem;
+            letter-spacing: 0.04em;
+        }
+
+        .sidebar-block p,
+        .sidebar-block a {
+            font-size: 0.88rem;
+            color: #6b6360;
+            line-height: 2;
+            display: block;
+        }
+
+        .sidebar-block a:hover {
+            color: #8b735f;
+        }
+
+        .hours-list {
+            list-style: none;
+        }
+
+        .hours-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(139, 115, 95, 0.08);
+            font-size: 0.88rem;
+            color: #6b6360;
+        }
+
+        .hours-list li:last-child {
+            border-bottom: none;
+        }
+
+        .hours-list .day {
+            font-weight: 400;
+            color: #4a4240;
+            letter-spacing: 0.03em;
+        }
+
+        .hours-list .time {
+            color: #8b735f;
+            letter-spacing: 0.05em;
+        }
+
+        /* ============================================
+           MAP SECTION
+           ============================================ */
+        .map-section {
+            padding: 0 8% clamp(5rem, 10vw, 9rem);
+            background: #f5f0e8;
+        }
+
+        .map-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            aspect-ratio: 21/8;
+            background: #3a302a;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .map-placeholder::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                linear-gradient(90deg, rgba(58, 48, 42, 0.3) 1px, transparent 1px),
+                linear-gradient(0deg, rgba(58, 48, 42, 0.3) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .map-inner-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .map-pin {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #c4b5a3;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .map-pin::after {
+            content: '';
+            width: 6px; height: 6px;
+            background: #c4b5a3;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .map-inner-content p {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #8b7b70;
+        }
+
+        .map-inner-content .map-address {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.05em;
+            text-transform: none;
+            color: #c4b5a3;
+            margin-top: 0.8rem;
+            font-style: italic;
+        }
+
+        /* ============================================
+           ADDITIONAL INFO SECTION (dark)
+           ============================================ */
+        .info-section {
+            padding: clamp(5rem, 10vw, 8rem) 8%;
+            background: #2e2724;
+            position: relative;
+        }
+
+        .info-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .info-card {
+            padding: clamp(2rem, 4vw, 3.5rem);
+            border-right: 1px solid rgba(139, 115, 95, 0.12);
+            text-align: center;
+        }
+
+        .info-card:last-child {
+            border-right: none;
+        }
+
+        .info-icon {
+            width: 48px;
+            height: 48px;
+            border: 1px solid rgba(196, 181, 163, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        .info-icon-inner {
+            width: 6px;
+            height: 6px;
+            background: #c4b5a3;
+            border-radius: 50%;
+        }
+
+        .info-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            color: #f5f0e8;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            letter-spacing: 0.06em;
+        }
+
+        .info-card p {
+            color: #8b8380;
+            font-size: 0.88rem;
+            line-height: 1.8;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer {
+            padding: clamp(3rem, 6vw, 5rem) 8% clamp(2rem, 4vw, 3rem);
+            background: #242020;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 8%; right: 8%;
+            height: 1px;
+            background: rgba(139, 115, 95, 0.15);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: clamp(2rem, 4vw, 4rem);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #a09890;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-desc {
+            font-size: 0.82rem;
+            color: #6b6360;
+            line-height: 1.8;
+            max-width: 300px;
+        }
+
+        .footer-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #8b7b70;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .footer-links a {
+            font-size: 0.85rem;
+            color: #6b6360;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover { color: #c4b5a3; }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(139, 115, 95, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-copyright {
+            font-size: 0.75rem;
+            color: #5a504c;
+            letter-spacing: 0.05em;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-social a {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #5a504c;
+        }
+
+        .footer-social a:hover { color: #c4b5a3; }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1024px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 4rem;
+            }
+
+            .contact-sidebar {
+                padding-left: 0;
+                border-left: none;
+                border-top: 1px solid rgba(139, 115, 95, 0.2);
+                padding-top: 3rem;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+
+            .sidebar-block {
+                border-bottom: none;
+                margin-bottom: 0;
+                padding-bottom: 0;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-card {
+                border-right: none;
+                border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            }
+
+            .info-card:last-child {
+                border-bottom: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1.2rem 5%; }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%; left: 0; width: 100%;
+                background: rgba(245, 240, 232, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 2rem 5%;
+                gap: 1.5rem;
+                border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            }
+
+            .nav-links.open { display: flex; }
+            .nav-toggle { display: flex; }
+
+            .page-header { padding-left: 6%; padding-right: 6%; }
+            .contact-section { padding-left: 6%; padding-right: 6%; }
+            .map-section { padding-left: 6%; padding-right: 6%; }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row .form-group:last-child {
+                padding-left: 0;
+                border-right: none;
+            }
+
+            .form-group {
+                border-right: none;
+            }
+
+            .contact-sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            .map-placeholder {
+                aspect-ratio: 16/9;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar">
+        <a href="index.html" class="nav-logo">Sonso</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="services.html">Soins</a></li>
+            <li><a href="contact.html" class="active">Contact</a></li>
+            <li><a href="about.html">À propos</a></li>
+        </ul>
+        <div class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <span class="intro-label fade-in">Nous rejoindre</span>
+            <h1 class="fade-in fade-in-delay-1">Contact &<br>Réservation</h1>
+            <p class="fade-in fade-in-delay-2">Chaque rencontre commence par un geste simple. Écrivez-nous, appelez-nous, ou laissez-vous guider par le formulaire ci-dessous.</p>
+            <div class="page-header-line fade-in fade-in-delay-3"></div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="contact-section">
+        <div class="contact-grid">
+
+            <!-- FORM -->
+            <div class="form-section fade-in">
+                <span class="intro-label">Formulaire</span>
+                <h2>Réservez votre séance</h2>
+                <p class="form-intro">Remplissez ce formulaire et nous vous recontacterons sous 24 heures pour confirmer votre rendez-vous.</p>
+
+                <form class="contact-form" onsubmit="event.preventDefault(); alert('Merci pour votre message. Nous vous recontacterons rapidement.');">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nom">Nom complet</label>
+                            <input type="text" id="nom" name="nom" placeholder="Votre nom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Adresse email</label>
+                            <input type="email" id="email" name="email" placeholder="votre@email.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="telephone">Téléphone</label>
+                            <input type="tel" id="telephone" name="telephone" placeholder="06 00 00 00 00">
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date souhaitée</label>
+                            <input type="date" id="date" name="date">
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="service">Soin souhaité</label>
+                        <select id="service" name="service" required>
+                            <option value="" disabled selected>Choisir un soin</option>
+                            <optgroup label="Massages">
+                                <option value="californien">Massage californien</option>
+                                <option value="pierres-chaudes">Massage aux pierres chaudes</option>
+                                <option value="ayurvedique">Massage ayurvédique</option>
+                                <option value="reflexologie">Réflexologie</option>
+                            </optgroup>
+                            <optgroup label="Yoga & Méditation">
+                                <option value="hatha">Hatha Yoga</option>
+                                <option value="yin">Yin Yoga</option>
+                                <option value="meditation">Méditation guidée</option>
+                                <option value="breathwork">Breathwork</option>
+                            </optgroup>
+                            <optgroup label="Soins holistiques">
+                                <option value="reiki">Reiki</option>
+                                <option value="sonotherapie">Sonothérapie</option>
+                                <option value="aromatherapie">Aromathérapie</option>
+                                <option value="naturopathie">Naturopathie</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" placeholder="Parlez-nous de vos attentes, de vos besoins particuliers..."></textarea>
+                    </div>
+
+                    <div class="form-submit-row">
+                        <button type="submit" class="btn-primary">Envoyer ma demande</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SIDEBAR -->
+            <aside class="contact-sidebar fade-in fade-in-delay-1">
+                <div class="sidebar-block">
+                    <div class="sidebar-title">Adresse</div>
+                    <h3>Sonso</h3>
+                    <p>12 Rue des Oliviers</p>
+                    <p>13100 Aix-en-Provence</p>
+                    <p>France</p>
+                </div>
+
+                <div class="sidebar-block">
+                    <div class="sidebar-title">Téléphone & Email</div>
+                    <a href="tel:+33442000000">04 42 00 00 00</a>
+                    <a href="mailto:contact@sonso.fr">contact@sonso.fr</a>
+                </div>
+
+                <div class="sidebar-block">
+                    <div class="sidebar-title">Horaires d'ouverture</div>
+                    <ul class="hours-list">
+                        <li>
+                            <span class="day">Lundi — Vendredi</span>
+                            <span class="time">9h — 20h</span>
+                        </li>
+                        <li>
+                            <span class="day">Samedi</span>
+                            <span class="time">9h — 18h</span>
+                        </li>
+                        <li>
+                            <span class="day">Dimanche</span>
+                            <span class="time">Fermé</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-block">
+                    <div class="sidebar-title">Réseaux sociaux</div>
+                    <a href="#">Instagram</a>
+                    <a href="#">Facebook</a>
+                    <a href="#">LinkedIn</a>
+                </div>
+            </aside>
+
+        </div>
+    </section>
+
+    <!-- MAP -->
+    <section class="map-section">
+        <div class="map-container fade-in">
+            <div class="map-placeholder">
+                <div class="map-inner-content">
+                    <div class="map-pin"></div>
+                    <p>Carte interactive</p>
+                    <p class="map-address">12 Rue des Oliviers, 13100 Aix-en-Provence</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INFO CARDS -->
+    <section class="info-section">
+        <div class="info-grid">
+            <div class="info-card fade-in">
+                <div class="info-icon"><div class="info-icon-inner"></div></div>
+                <h3>Accès facile</h3>
+                <p>Situé en plein coeur d'Aix-en-Provence, à quelques pas du Cours Mirabeau. Parking à proximité et accessible en transport en commun.</p>
+            </div>
+            <div class="info-card fade-in fade-in-delay-1">
+                <div class="info-icon"><div class="info-icon-inner"></div></div>
+                <h3>Première visite</h3>
+                <p>Nous vous invitons à arriver 15 minutes avant votre rendez-vous pour un temps d'accueil et d'échange personnalisé avec votre praticien.</p>
+            </div>
+            <div class="info-card fade-in fade-in-delay-2">
+                <div class="info-icon"><div class="info-icon-inner"></div></div>
+                <h3>Annulation</h3>
+                <p>Toute annulation doit être effectuée au moins 24 heures à l'avance. Nous comprenons les imprévus et ferons notre possible pour vous proposer un nouveau créneau.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">Sonso</div>
+                <p class="footer-desc">Centre de bien-être niché au coeur d'Aix-en-Provence. Un lieu dédié au silence, au soin et au retour à l'essentiel.</p>
+            </div>
+            <div>
+                <div class="footer-title">Navigation</div>
+                <ul class="footer-links">
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="services.html">Soins</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="about.html">À propos</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-title">Contact</div>
+                <ul class="footer-links">
+                    <li><a href="tel:+33442000000">04 42 00 00 00</a></li>
+                    <li><a href="mailto:contact@sonso.fr">contact@sonso.fr</a></li>
+                    <li><a href="#">12 Rue des Oliviers</a></li>
+                    <li><a href="#">13100 Aix-en-Provence</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-title">Horaires</div>
+                <ul class="footer-links">
+                    <li><a href="#">Lun — Ven : 9h — 20h</a></li>
+                    <li><a href="#">Sam : 9h — 18h</a></li>
+                    <li><a href="#">Dim : Fermé</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copyright">&copy; 2026 Sonso — Tous droits réservés</span>
+            <div class="footer-social">
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { root: null, rootMargin: '0px 0px -60px 0px', threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 80) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+    </script>
+
+</body>
+</html>

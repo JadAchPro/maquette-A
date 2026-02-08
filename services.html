@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonso — Nos Soins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           RESET & BASE
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-weight: 300;
+            color: #3b3230;
+            background-color: #f5f0e8;
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+        }
+
+        /* ============================================
+           TYPOGRAPHY
+           ============================================ */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', 'Georgia', serif;
+            font-weight: 400;
+            color: #2e2724;
+            letter-spacing: 0.08em;
+            line-height: 1.15;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 7vw, 6rem);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 3.5vw, 3rem);
+            font-weight: 300;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 2vw, 1.6rem);
+            font-weight: 400;
+            letter-spacing: 0.06em;
+        }
+
+        h4 {
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+
+        p {
+            font-size: clamp(0.88rem, 1.05vw, 1rem);
+            letter-spacing: 0.02em;
+            color: #4a4240;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.9s cubic-bezier(0.25, 0.1, 0.25, 1),
+                        transform 0.9s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-in-delay-1 { transition-delay: 0.15s; }
+        .fade-in-delay-2 { transition-delay: 0.3s; }
+        .fade-in-delay-3 { transition-delay: 0.45s; }
+        .fade-in-delay-4 { transition-delay: 0.6s; }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            padding: 1.8rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(245, 240, 232, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            transition: all 0.5s ease;
+        }
+
+        nav.scrolled {
+            padding: 1.2rem 4%;
+            background: rgba(245, 240, 232, 0.97);
+        }
+
+        .nav-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: #2e2724;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 400;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #5a504c;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 1px;
+            background: #8b735f;
+            transition: width 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: #2e2724;
+        }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .nav-toggle span {
+            width: 24px; height: 1px;
+            background: #2e2724;
+            transition: all 0.3s ease;
+        }
+
+        /* ============================================
+           PAGE HEADER
+           ============================================ */
+        .page-header {
+            padding: clamp(10rem, 15vw, 14rem) 8% clamp(4rem, 8vw, 7rem);
+            background: #2e2724;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 80%, rgba(139, 115, 85, 0.1) 0%, transparent 60%),
+                linear-gradient(180deg, rgba(46, 39, 36, 1) 0%, rgba(55, 46, 40, 1) 100%);
+        }
+
+        .page-header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .page-header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header .intro-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 2rem;
+            display: block;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .page-header h1 {
+            color: #f5f0e8;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header-line {
+            width: 60px; height: 1px;
+            background: #8b735f;
+            margin-top: 2rem;
+            opacity: 0.6;
+        }
+
+        .page-header p {
+            color: #a09890;
+            max-width: 550px;
+            font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+            line-height: 1.8;
+        }
+
+        /* ============================================
+           SERVICE CATEGORY SECTION
+           ============================================ */
+        .service-category {
+            padding: clamp(5rem, 10vw, 9rem) 8%;
+            position: relative;
+        }
+
+        .service-category:nth-child(odd) {
+            background: #f5f0e8;
+        }
+
+        .service-category:nth-child(even) {
+            background: #ebe5db;
+        }
+
+        .service-category:nth-child(even)::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .category-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .category-header {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: clamp(2rem, 4vw, 4rem);
+            align-items: end;
+            margin-bottom: clamp(3rem, 6vw, 5rem);
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(139, 115, 95, 0.2);
+        }
+
+        .category-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(4rem, 8vw, 7rem);
+            font-weight: 300;
+            color: rgba(139, 115, 95, 0.15);
+            line-height: 0.85;
+        }
+
+        .category-header-text .intro-label {
+            font-size: 0.68rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 0.8rem;
+            display: block;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .category-header-text h2 {
+            margin-bottom: 0;
+        }
+
+        .category-image-banner {
+            width: 100%;
+            aspect-ratio: 21/7;
+            margin-bottom: clamp(3rem, 6vw, 5rem);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-image-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .category-image-inner.img-cat-massage {
+            background: linear-gradient(135deg, #9c8068 0%, #8b735f 30%, #7a6352 70%, #6b5646 100%);
+        }
+
+        .category-image-inner.img-cat-yoga {
+            background: linear-gradient(135deg, #a89078 0%, #96806a 30%, #8b7560 70%, #7a6555 100%);
+        }
+
+        .category-image-inner.img-cat-holistique {
+            background: linear-gradient(135deg, #8b7868 0%, #806d5d 30%, #756455 70%, #645548 100%);
+        }
+
+        .category-image-inner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.12;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        .category-image-inner::after {
+            position: absolute;
+            bottom: 1.5rem; left: 2rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            color: rgba(245, 240, 232, 0.5);
+            text-transform: uppercase;
+        }
+
+        .category-image-inner.img-cat-massage::after { content: 'Photo — Massage aux pierres chaudes'; }
+        .category-image-inner.img-cat-yoga::after { content: 'Photo — Pratique de yoga en salle'; }
+        .category-image-inner.img-cat-holistique::after { content: 'Photo — Bols tibétains et cristaux'; }
+
+        /* ============================================
+           SERVICE ITEMS GRID
+           ============================================ */
+        .services-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0;
+        }
+
+        .service-item {
+            padding: clamp(2rem, 3.5vw, 3rem);
+            border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            border-right: 1px solid rgba(139, 115, 95, 0.12);
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .service-item:nth-child(2n) {
+            border-right: none;
+        }
+
+        .service-item:nth-last-child(-n+2) {
+            border-bottom: none;
+        }
+
+        .service-item:hover {
+            background: rgba(139, 115, 95, 0.04);
+        }
+
+        .service-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .service-item h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+            font-weight: 500;
+            color: #2e2724;
+            letter-spacing: 0.04em;
+        }
+
+        .service-price {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            color: #8b735f;
+            white-space: nowrap;
+            padding-left: 1rem;
+        }
+
+        .service-item p {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            color: #6b6360;
+        }
+
+        .service-duration {
+            display: inline-block;
+            margin-top: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #a09890;
+        }
+
+        /* ============================================
+           DARK CATEGORY VARIANT
+           ============================================ */
+        .service-category.dark {
+            background: #2e2724;
+        }
+
+        .service-category.dark::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            pointer-events: none;
+        }
+
+        .service-category.dark .category-number {
+            color: rgba(139, 115, 95, 0.12);
+        }
+
+        .service-category.dark .category-header {
+            border-bottom-color: rgba(139, 115, 95, 0.15);
+        }
+
+        .service-category.dark h2 {
+            color: #f5f0e8;
+        }
+
+        .service-category.dark .service-item {
+            border-color: rgba(139, 115, 95, 0.1);
+        }
+
+        .service-category.dark .service-item:hover {
+            background: rgba(139, 115, 95, 0.06);
+        }
+
+        .service-category.dark .service-item h4 {
+            color: #e8ddd0;
+        }
+
+        .service-category.dark .service-item p {
+            color: #8b8380;
+        }
+
+        .service-category.dark .service-price {
+            color: #a09080;
+        }
+
+        .service-category.dark .service-duration {
+            color: #706560;
+        }
+
+        /* ============================================
+           CTA SECTION
+           ============================================ */
+        .section-cta {
+            padding: clamp(5rem, 10vw, 9rem) 8%;
+            background: #3a302a;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-cta::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at 50% 50%, rgba(139, 115, 85, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .section-cta .intro-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #8b735f;
+            margin-bottom: 2rem;
+            display: block;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .section-cta h2 {
+            color: #f5f0e8;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-cta p {
+            color: #a09890;
+            max-width: 500px;
+            margin: 0 auto 3rem;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 1.1rem 3rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #2e2724;
+            background: #c4b5a3;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary:hover {
+            background: #d4c5b3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        /* ============================================
+           PRICING NOTE
+           ============================================ */
+        .pricing-note {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 0 0;
+            text-align: center;
+        }
+
+        .pricing-note p {
+            font-size: 0.78rem;
+            color: #8b8380;
+            font-style: italic;
+            letter-spacing: 0.03em;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer {
+            padding: clamp(3rem, 6vw, 5rem) 8% clamp(2rem, 4vw, 3rem);
+            background: #242020;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 8%; right: 8%;
+            height: 1px;
+            background: rgba(139, 115, 95, 0.15);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: clamp(2rem, 4vw, 4rem);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #a09890;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-desc {
+            font-size: 0.82rem;
+            color: #6b6360;
+            line-height: 1.8;
+            max-width: 300px;
+        }
+
+        .footer-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #8b7b70;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .footer-links a {
+            font-size: 0.85rem;
+            color: #6b6360;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover { color: #c4b5a3; }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(139, 115, 95, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-copyright {
+            font-size: 0.75rem;
+            color: #5a504c;
+            letter-spacing: 0.05em;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-social a {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #5a504c;
+        }
+
+        .footer-social a:hover { color: #c4b5a3; }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1024px) {
+            .services-list {
+                grid-template-columns: 1fr;
+            }
+
+            .service-item {
+                border-right: none !important;
+            }
+
+            .service-item:last-child {
+                border-bottom: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+
+            .category-image-banner {
+                aspect-ratio: 16/7;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1.2rem 5%; }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%; left: 0; width: 100%;
+                background: rgba(245, 240, 232, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 2rem 5%;
+                gap: 1.5rem;
+                border-bottom: 1px solid rgba(139, 115, 95, 0.12);
+            }
+
+            .nav-links.open { display: flex; }
+            .nav-toggle { display: flex; }
+
+            .page-header {
+                padding-left: 6%;
+                padding-right: 6%;
+            }
+
+            .service-category {
+                padding-left: 6%;
+                padding-right: 6%;
+            }
+
+            .category-header {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .category-number {
+                font-size: 3rem;
+            }
+
+            .service-item-header {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .service-price {
+                padding-left: 0;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar">
+        <a href="index.html" class="nav-logo">Sonso</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="services.html" class="active">Soins</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="about.html">À propos</a></li>
+        </ul>
+        <div class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <span class="intro-label fade-in">Nos soins</span>
+            <h1 class="fade-in fade-in-delay-1">Nos Soins</h1>
+            <p class="fade-in fade-in-delay-2">Chaque soin est un voyage intérieur, une invitation au lâcher-prise. Nous puisons dans les sagesses anciennes pour offrir des expériences qui touchent le corps autant que l'âme.</p>
+            <div class="page-header-line fade-in fade-in-delay-3"></div>
+        </div>
+    </section>
+
+    <!-- CATEGORY 1: MASSAGES -->
+    <section class="service-category">
+        <div class="category-inner">
+            <div class="category-header fade-in">
+                <div class="category-number">01</div>
+                <div class="category-header-text">
+                    <span class="intro-label">Tradition & toucher</span>
+                    <h2>Massages</h2>
+                </div>
+            </div>
+
+            <div class="category-image-banner fade-in">
+                <div class="category-image-inner img-cat-massage"></div>
+            </div>
+
+            <div class="services-list">
+                <div class="service-item fade-in">
+                    <div class="service-item-header">
+                        <h4>Massage californien</h4>
+                        <span class="service-price">À partir de 90&euro;</span>
+                    </div>
+                    <p>De longs mouvements enveloppants qui épousent les contours du corps. Un voyage sensoriel qui libère les tensions et reconnecte au sentiment de plénitude.</p>
+                    <span class="service-duration">60 min / 90 min</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-1">
+                    <div class="service-item-header">
+                        <h4>Massage aux pierres chaudes</h4>
+                        <span class="service-price">À partir de 110&euro;</span>
+                    </div>
+                    <p>La chaleur ancestrale de la pierre basaltique pénètre les muscles en profondeur. Un rituel tellurique qui ancre et apaise, couche après couche.</p>
+                    <span class="service-duration">75 min / 90 min</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-2">
+                    <div class="service-item-header">
+                        <h4>Massage ayurvédique</h4>
+                        <span class="service-price">À partir de 95&euro;</span>
+                    </div>
+                    <p>Inspiré de la médecine traditionnelle indienne, ce massage rééquilibre les doshas et fait circuler le prana. Huiles chaudes et gestes précis pour une harmonie retrouvée.</p>
+                    <span class="service-duration">60 min / 90 min</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-3">
+                    <div class="service-item-header">
+                        <h4>Réflexologie</h4>
+                        <span class="service-price">À partir de 80&euro;</span>
+                    </div>
+                    <p>Les pieds comme cartographie du corps entier. Par des pressions ciblées, la réflexologie stimule les organes, apaise le système nerveux et rétablit l'équilibre vital.</p>
+                    <span class="service-duration">45 min / 60 min</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORY 2: YOGA & MÉDITATION -->
+    <section class="service-category dark">
+        <div class="category-inner">
+            <div class="category-header fade-in">
+                <div class="category-number">02</div>
+                <div class="category-header-text">
+                    <span class="intro-label">Souffle & mouvement</span>
+                    <h2>Yoga & Méditation</h2>
+                </div>
+            </div>
+
+            <div class="category-image-banner fade-in">
+                <div class="category-image-inner img-cat-yoga"></div>
+            </div>
+
+            <div class="services-list">
+                <div class="service-item fade-in">
+                    <div class="service-item-header">
+                        <h4>Hatha Yoga</h4>
+                        <span class="service-price">À partir de 25&euro;</span>
+                    </div>
+                    <p>La source. Postures tenues, souffle conscient, présence incarnée. Le Hatha Yoga construit une fondation solide, alignant le corps et calmant les fluctuations de l'esprit.</p>
+                    <span class="service-duration">75 min — cours collectif</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-1">
+                    <div class="service-item-header">
+                        <h4>Yin Yoga</h4>
+                        <span class="service-price">À partir de 25&euro;</span>
+                    </div>
+                    <p>L'art de la lenteur et de l'abandon. Des postures maintenues longuement pour atteindre les tissus profonds, libérer les fascias et accéder à un état de méditation naturelle.</p>
+                    <span class="service-duration">75 min — cours collectif</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-2">
+                    <div class="service-item-header">
+                        <h4>Méditation guidée</h4>
+                        <span class="service-price">À partir de 20&euro;</span>
+                    </div>
+                    <p>Fermer les yeux pour mieux voir. Nos séances de méditation vous guident doucement vers le silence intérieur, là où réside une paix qui n'a besoin de rien.</p>
+                    <span class="service-duration">45 min — en groupe ou individuel</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-3">
+                    <div class="service-item-header">
+                        <h4>Breathwork</h4>
+                        <span class="service-price">À partir de 30&euro;</span>
+                    </div>
+                    <p>Le souffle comme porte d'entrée vers la transformation. Des techniques respiratoires puissantes qui libèrent les émotions stockées et ouvrent un espace de clarté profonde.</p>
+                    <span class="service-duration">60 min — en groupe ou individuel</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORY 3: SOINS HOLISTIQUES -->
+    <section class="service-category">
+        <div class="category-inner">
+            <div class="category-header fade-in">
+                <div class="category-number">03</div>
+                <div class="category-header-text">
+                    <span class="intro-label">Énergie & harmonie</span>
+                    <h2>Soins holistiques</h2>
+                </div>
+            </div>
+
+            <div class="category-image-banner fade-in">
+                <div class="category-image-inner img-cat-holistique"></div>
+            </div>
+
+            <div class="services-list">
+                <div class="service-item fade-in">
+                    <div class="service-item-header">
+                        <h4>Reiki</h4>
+                        <span class="service-price">À partir de 85&euro;</span>
+                    </div>
+                    <p>L'énergie universelle canalisée par les mains. Le Reiki rééquilibre les centres énergétiques, dissout les blocages et restaure un flux de vitalité harmonieux dans tout l'être.</p>
+                    <span class="service-duration">60 min</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-1">
+                    <div class="service-item-header">
+                        <h4>Sonothérapie</h4>
+                        <span class="service-price">À partir de 90&euro;</span>
+                    </div>
+                    <p>Les vibrations des bols tibétains et des gongs traversent le corps comme une onde de sérénité. Le son devient matière, chaque résonance libère et purifie en profondeur.</p>
+                    <span class="service-duration">60 min / 75 min</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-2">
+                    <div class="service-item-header">
+                        <h4>Aromathérapie</h4>
+                        <span class="service-price">À partir de 75&euro;</span>
+                    </div>
+                    <p>L'intelligence des plantes distillée en essences précieuses. Chaque huile essentielle est choisie sur mesure pour accompagner le corps vers son propre équilibre.</p>
+                    <span class="service-duration">45 min — consultation + soin</span>
+                </div>
+
+                <div class="service-item fade-in fade-in-delay-3">
+                    <div class="service-item-header">
+                        <h4>Naturopathie</h4>
+                        <span class="service-price">À partir de 80&euro;</span>
+                    </div>
+                    <p>Un regard global sur la santé, ancré dans la nature. Bilan de vitalité, conseils nutritionnels et hygiène de vie pour retrouver un terrain fertile et une énergie durable.</p>
+                    <span class="service-duration">60 min — consultation complète</span>
+                </div>
+            </div>
+
+            <div class="pricing-note fade-in">
+                <p>Tous nos tarifs incluent un temps d'accueil et d'échange. Forfaits et abonnements disponibles sur demande.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section-cta">
+        <div class="fade-in">
+            <span class="intro-label">Réservation</span>
+            <h2>Prêt à commencer<br>votre voyage ?</h2>
+            <p>Choisissez le soin qui vous appelle et offrez-vous un moment hors du temps. Notre équipe vous accompagnera pour trouver l'expérience la plus adaptée à vos besoins.</p>
+            <a href="contact.html" class="btn-primary">Réserver une séance</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">Sonso</div>
+                <p class="footer-desc">Centre de bien-être niché au coeur d'Aix-en-Provence. Un lieu dédié au silence, au soin et au retour à l'essentiel.</p>
+            </div>
+            <div>
+                <div class="footer-title">Navigation</div>
+                <ul class="footer-links">
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="services.html">Soins</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="about.html">À propos</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-title">Contact</div>
+                <ul class="footer-links">
+                    <li><a href="tel:+33442000000">04 42 00 00 00</a></li>
+                    <li><a href="mailto:contact@sonso.fr">contact@sonso.fr</a></li>
+                    <li><a href="#">12 Rue des Oliviers</a></li>
+                    <li><a href="#">13100 Aix-en-Provence</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-title">Horaires</div>
+                <ul class="footer-links">
+                    <li><a href="#">Lun — Ven : 9h — 20h</a></li>
+                    <li><a href="#">Sam : 9h — 18h</a></li>
+                    <li><a href="#">Dim : Fermé</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copyright">&copy; 2026 Sonso — Tous droits réservés</span>
+            <div class="footer-social">
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Intersection Observer for fade-in
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { root: null, rootMargin: '0px 0px -60px 0px', threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Navbar scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 80) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+    </script>
+
+</body>
+</html>
